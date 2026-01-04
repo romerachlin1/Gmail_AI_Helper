@@ -1,0 +1,140 @@
+# Gmail AI Helper
+
+An intelligent email analysis tool that uses AI to automatically categorize, prioritize, and analyze your Gmail inbox. The application leverages local LLM models via Ollama and Redis caching to efficiently process emails and provide visual insights.
+
+## Features
+
+- **Automatic Email Categorization**: Classifies emails into categories (Work, School, Shopping, Finance, Social, Spam, Personal, News/Subscription, Other)
+- **Priority Assessment**: Assigns priority levels (Urgent, High, Normal, Low) to each email
+- **Response Detection**: Identifies which emails require a response
+- **Smart Caching**: Uses Redis to cache analysis results, reducing redundant LLM calls
+- **Visual Dashboard**: Generates comprehensive charts and statistics about your inbox
+- **Local Processing**: Runs entirely on your machine using Ollama for privacy
+
+## Prerequisites
+
+- Python 3.7+
+- Gmail account with API access
+- Ollama installed and running
+- Redis server running locally
+
+## Installation
+
+1. **Clone or download the repository**
+
+2. **Install required Python packages**:
+```bash
+pip install -r requirements.txt
+```
+
+3. **Install Ollama**:
+   - Visit [ollama.ai](https://ollama.ai) and install for your platform
+   - Pull the phi3.5 model:
+   ```bash
+   ollama pull phi3.5
+   ```
+
+4. **Install and start Redis**:
+   - **macOS**: `brew install redis && brew services start redis`
+   - **Linux**: `sudo apt-get install redis-server && sudo systemctl start redis`
+   - **Windows**: Download from [Redis Windows](https://github.com/microsoftarchive/redis/releases)
+
+5. **Set up Gmail API credentials**:
+   - Go to [Google Cloud Console](https://console.cloud.google.com/)
+   - Create a new project or select existing one
+   - Enable the Gmail API
+   - Create OAuth 2.0 credentials (Desktop app)
+   - Download the credentials and save as `credentials.json` in the project directory
+
+## Usage
+
+### Basic Usage
+
+Run the program with default settings (analyzes 50 most recent emails):
+
+```bash
+python GmailAIHelper.py
+```
+
+### Customizing Analysis
+
+Modify the `main()` function to change number of analyzed emails:
+
+```python
+def main():
+    helper = GmailAIHelper()
+    helper.get_most_recent_emails(i_max_results=5)  # Analyze 5 emails
+```
+
+### Using Different Models
+
+Change the AI model by passing a different model name:
+
+```python
+helper = GmailAIHelper(i_model_name="llama2")
+```
+
+## Output
+
+The program provides:
+
+1. **Console Output**: Detailed analysis for each email including sender, subject, and categorization
+2. **Visual Dashboard**: Four charts showing:
+   - Email category distribution (pie chart)
+   - Priority distribution (pie chart)
+   - Response requirements (pie chart)
+   - Summary statistics (bar chart)
+3. **Summary Statistics**: Text-based breakdown of all metrics
+
+## How It Works
+
+1. **Authentication**: Connects to Gmail API using OAuth 2.0
+2. **Email Retrieval**: Fetches specified number of recent emails
+3. **Caching Check**: Checks Redis cache for previously analyzed emails
+4. **AI Analysis**: Uses Ollama LLM to categorize and prioritize new emails
+5. **Cache Storage**: Stores results in Redis (8-hour expiry)
+6. **Visualization**: Generates comprehensive dashboard with matplotlib
+
+## Configuration
+
+### Cache Expiry
+Modify cache duration in the `__init__` method:
+```python
+self.cache_expiry = 8 * 60 * 60  # 8 hours in seconds
+```
+
+### Redis Connection
+Update Redis settings if using non-default configuration:
+```python
+self.redis_client = redis.Redis(
+    host='localhost',
+    port=6379,
+    db=0,
+    decode_responses=True
+)
+```
+
+## Troubleshooting
+
+**Redis Connection Error**: Ensure Redis is running with `redis-cli ping` (should return "PONG")
+
+**Gmail Authentication Issues**: Delete any existing token files and re-authenticate
+
+**Ollama Model Not Found**: Pull the model first with `ollama pull phi3.5`
+
+**JSON Parsing Errors**: The program includes fallback parsing for malformed LLM responses
+
+## Privacy & Security
+
+- All email processing happens locally on your machine
+- No data is sent to external services (except Gmail API for retrieval)
+- Cached data is stored in your local Redis instance
+- OAuth credentials are stored securely by Google's auth library
+
+## License
+
+This project is provided as-is for educational and personal use.
+
+## Contributing
+
+Feel free to submit issues, fork the repository, and create pull requests for any improvements.
